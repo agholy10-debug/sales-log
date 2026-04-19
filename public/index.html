@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>業務員工作日誌</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Microsoft JhengHei', Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #fff;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    h1 {
+      text-align: center;
+      color: #ffd700;
+      margin-bottom: 10px;
+      font-size: 2em;
+    }
+    
+    .period-info {
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .period-info h3 {
+      color: #00d4ff;
+      margin-bottom: 5px;
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 15px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .tab:hover, .tab.active {
+      background: #ffd700;
+      color: #1a1a2e;
+    }
+    
+    .card {
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .card h2 {
+      color: #ffd700;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .member-select {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #ffd700;
+      background: rgba(0,0,0,0.3);
+      color: #fff;
+      font-size: 1.1em;
+      margin-bottom: 15px;
+    }
+    
+    .input-group {
+      margin-bottom: 15px;
+    }
+    
+    .input-group label {
+      display: block;
+      margin-bottom: 5px;
+      color: #00d4ff;
+    }
+    
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.3);
+      color: #fff;
+      font-size: 1em;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 10px;
+    }
+    
+    .btn-primary {
+      background: #ffd700;
+      color: #1a1a2e;
+    }
+    
+    .btn-primary:hover {
+      background: #ffed4a;
+      transform: scale(1.02);
+    }
+    
+    .btn-secondary {
+      background: #00d4ff;
+      color: #1a1a2e;
+    }
+    
+    .btn-secondary:hover {
+      background: #00e5ff;
+    }
+    
+    .leaderboard {
+      margin-top: 20px;
+    }
+    
+    .leaderboard-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .rank {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      margin-right: 15px;
+      font-size: 1.2em;
+    }
+    
+    .rank-1 { background: #ffd700; color: #1a1a2e; }
+    .rank-2 { background: #c0c0c0; color: #1a1a2e; }
+    .rank-3 { background: #cd7f32; color: #fff; }
+    .rank-default { background: rgba(255,255,255,0.2); color: #fff; }
+    
+    .member-info {
+      flex: 1;
+    }
+    
+    .member-name {
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+    
+    .member-score {
+      font-size: 2em;
+      color: #ffd700;
+      font-weight: bold;
+    }
+    
+    .score-detail {
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      font-size: 0.9em;
+    }
+    
+    .score-detail div {
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .score-detail div:last-child {
+      border-bottom: none;
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal.show {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      padding: 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+    }
+    
+    .modal h2 {
+      color: #ffd700;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #00d4ff;
+      color: #1a1a2e;
+      padding: 15px 30px;
+      border-radius: 10px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .toast.show {
+      opacity: 1;
+    }
+    
+    .rules {
+      background: rgba(0,212,255,0.1);
+      border: 1px solid #00d4ff;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .rules h3 {
+      color: #00d4ff;
+      margin-bottom: 10px;
+    }
+    
+    .rules ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    
+    .rules li {
+      padding: 5px 0;
+    }
+    
+    .rules li::before {
+      content: '📌 ';
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 業務員工作日誌</h1>
+    
+    <div class="period-info">
+      <h3>📅 當前統計區間</h3>
+      <p id="periodDisplay">載入中...</p>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('record')">📝 登記</button>
+      <button class="tab" onclick="showTab('scores')">🏆 排行榜</button>
+      <button class="tab" onclick="showTab('admin')">⚙️ 管理</button>
+    </div>
+    
+    <!-- 登記頁面 -->
+    <div id="recordTab" class="card">
+      <h2>📝 今日工作登記</h2>
+      
+      <div class="rules">
+        <h3>評分規則</h3>
+        <ul>
+          <li>各項工作指標完成 = <b>1 分</b></li>
+          <li>報件（壽險案件）= <b>3 分</b> / 件</li>
+          <li>帶來賓參加活動 = <b>1 分</b> / 人</li>
+        </ul>
+      </div>
+      
+      <div class="input-group">
+        <label>選擇業務員</label>
+        <select id="memberSelect" class="member-select">
+          <option value="">請選擇...</option>
+        </select>
+      </div>
+      
+      <div class="input-group">
+        <label>記錄類型</label>
+        <select id="logType" class="member-select" onchange="updateForm()">
+          <option value="activity">✅ 一般工作完成</option>
+          <option value="guest">👥 帶來賓</option>
+          <option value="insurance">📋 報件（壽險案件）</option>
+        </select>
+      </div>
+      
+      <div class="input-group" id="countGroup" style="display:none;">
+        <label>數量</label>
+        <input type="number" id="logCount" value="1" min="1">
+      </div>
+      
+      <div class="input-group" id="descGroup">
+        <label>說明（選填）</label>
+        <input type="text" id="logDesc" placeholder="簡單描述工作內容...">
+      </div>
+      
+      <button class="btn btn-primary" onclick="submitLog()">送出登記</button>
+    </div>
+    
+    <!-- 排行榜頁面 -->
+    <div id="scoresTab" class="card" style="display:none;">
+      <h2>🏆 業務員積分排行榜</h2>
+      <div id="leaderboard" class="leaderboard">載入中...</div>
+    </div>
+    
+    <!-- 管理頁面 -->
+    <div id="adminTab" class="card" style="display:none;">
+      <h2>⚙️ 業務員管理</h2>
+      
+      <h3 style="color:#00d4ff;margin:15px 0 10px;">新增業務員</h3>
+      <div class="input-group">
+        <label>姓名</label>
+        <input type="text" id="newMemberName" placeholder="輸入姓名...">
+      </div>
+      <button class="btn btn-secondary" onclick="addMember()">新增</button>
+      
+      <h3 style="color:#00d4ff;margin:15px 0 10px;">業務員列表</h3>
+      <div id="memberList">載入中...</div>
+    </div>
+  </div>
+  
+  <!-- 成功提示 -->
+  <div id="toast" class="toast"></div>
+  
+  <script>
+    let members = [];
+    let currentPeriod = null;
+    
+    // 載入初始資料
+    async function loadData() {
+      try {
+        // 取得當前區間
+        const periodRes = await fetch('/api/current-period');
+        const periodData = await periodRes.json();
+        currentPeriod = periodData;
+        document.getElementById('periodDisplay').textContent = periodData.displayName;
+        
+        // 取得成員
+        const memberRes = await fetch('/api/members');
+        members = await memberRes.json();
+        updateMemberSelect();
+        loadLeaderboard();
+        loadMemberList();
+      } catch (e) {
+        showToast('載入失敗: ' + e.message);
+      }
+    }
+    
+    function updateMemberSelect() {
+      const select = document.getElementById('memberSelect');
+      select.innerHTML = '<option value="">請選擇...</option>' + 
+        members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+    }
+    
+    function updateForm() {
+      const type = document.getElementById('logType').value;
+      const countGroup = document.getElementById('countGroup');
+      const descGroup = document.getElementById('descGroup');
+      
+      if (type === 'activity') {
+        countGroup.style.display = 'none';
+        descGroup.style.display = 'block';
+      } else {
+        countGroup.style.display = 'block';
+        descGroup.style.display = 'block';
+      }
+    }
+    
+    async function submitLog() {
+      const memberId = document.getElementById('memberSelect').value;
+      const type = document.getElementById('logType').value;
+      const count = parseInt(document.getElementById('logCount').value) || 1;
+      const desc = document.getElementById('logDesc').value;
+      
+      if (!memberId) {
+        showToast('請選擇業務員');
+        return;
+      }
+      
+      let points = 1;
+      if (type === 'guest') points = count;
+      if (type === 'insurance') points = count * 3;
+      
+      const log = {
+        memberId,
+        type,
+        count,
+        points,
+        description: desc || getDefaultDesc(type, count)
+      };
+      
+      try {
+        const res = await fetch('/api/log', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(log)
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          showToast(`✅ 登記成功！+${points}分`);
+          document.getElementById('logCount').value = 1;
+          document.getElementById('logDesc').value = '';
+          loadLeaderboard();
+        } else {
+          showToast('登記失敗');
+        }
+      } catch (e) {
+        showToast('錯誤: ' + e.message);
+      }
+    }
+    
+    function getDefaultDesc(type, count) {
+      if (type === 'activity') return '一般工作完成';
+      if (type === 'guest') return `帶來${count}位來賓`;
+      if (type === 'insurance') return `報件${count}件`;
+      return '';
+    }
+    
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch('/api/current-period');
+        const data = await res.json();
+        
+        const sorted = [...data.members].sort((a, b) => b.totalScore - a.totalScore);
+        
+        let html = '';
+        sorted.forEach((member, index) => {
+          const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-default';
+          
+          html += `
+            <div class="leaderboard-item">
+              <div class="rank ${rankClass}">${index + 1}</div>
+              <div class="member-info">
+                <div class="member-name">${member.name}</div>
+                ${member.details.length > 0 ? `<div class="score-detail">${member.details.join('')}</div>` : ''}
+              </div>
+              <div class="member-score">${member.totalScore}</div>
+            </div>
+          `;
+        });
+        
+        document.getElementById('leaderboard').innerHTML = html || '<p style="text-align:center;color:#888;">尚無資料</p>';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    
+    async function loadMemberList() {
+      const list = document.getElementById('memberList');
+      list.innerHTML = members.map(m => `
+        <div style="padding:10px;background:rgba(0,0,0,0.2);border-radius:8px;margin-bottom:10px;">
+          ${m.name}
+        </div>
+      `).join('') || '<p>尚無業務員</p>';
+    }
+    
+    async function addMember() {
+      const name = document.getElementById('newMemberName').value.trim();
+      if (!name) {
+        showToast('請輸入姓名');
+        return;
+      }
+      
+      try {
+        const res = await fetch('/api/members', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          showToast(`✅ 已新增 ${name}`);
+          document.getElementById('newMemberName').value = '';
+          await loadData();
+        }
+      } catch (e) {
+        showToast('錯誤: ' + e.message);
+      }
+    }
+    
+    function showTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+      
+      if (tab === 'record') {
+        document.querySelector('.tab:nth-child(1)').classList.add('active');
+        document.getElementById('recordTab').style.display = 'block';
+      } else if (tab === 'scores') {
+        document.querySelector('.tab:nth-child(2)').classList.add('active');
+        document.getElementById('scoresTab').style.display = 'block';
+        loadLeaderboard();
+      } else if (tab === 'admin') {
+        document.querySelector('.tab:nth-child(3)').classList.add('active');
+        document.getElementById('adminTab').style.display = 'block';
+      }
+    }
+    
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+    
+    loadData();
+  </script>
+</body>
+</html>
